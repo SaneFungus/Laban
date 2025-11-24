@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Laban Movement Analysis - Theory & Practice</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&family=Playfair+Display:ital,wght@0,600;1,600&display=swap');
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0f172a; /* Slate 900 */
+            color: #e2e8f0; /* Slate 200 */
+        }
+        
+        h1, h2, h3, .serif {
+            font-family: 'Playfair Display', serif;
+        }
+
+        .card-hover {
+            transition: all 0.3s ease;
+        }
+        .card-hover:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.5s ease-out forwards;
+            opacity: 0;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Custom Scrollbar for Modal */
+        .modal-scroll::-webkit-scrollbar {
+            width: 8px;
+        }
+        .modal-scroll::-webkit-scrollbar-track {
+            background: #1e293b;
+            border-radius: 4px;
+        }
+        .modal-scroll::-webkit-scrollbar-thumb {
+            background: #475569; 
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Header -->
+    <header class="bg-slate-900 border-b border-slate-800 sticky top-0 z-50 shadow-lg">
+        <div class="container mx-auto px-4 py-4 flex justify-between items-center">
+            <div class="flex items-center gap-3">
+                <i data-lucide="theater" class="text-amber-500 w-8 h-8"></i>
+                <div>
+                    <h1 class="text-xl md:text-2xl font-bold text-white tracking-wide">Laban Movement</h1>
+                    <p id="subtitle" class="text-xs text-slate-400 uppercase tracking-widest hidden md:block">Teoria i Praktyka</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-4">
+                <!-- Lang Toggle -->
+                <button onclick="toggleLang()" class="flex items-center gap-2 px-3 py-1 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 transition text-xs font-bold text-slate-300">
+                    <span id="lang-indicator">EN</span>
+                    <i data-lucide="globe" class="w-3 h-3"></i>
+                </button>
+
+                <!-- Theory Button (Replaced Random Task) -->
+                <button onclick="openTheory()" class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-full text-sm font-semibold transition flex items-center gap-2 shadow-lg shadow-indigo-900/20">
+                    <i data-lucide="book-open" class="w-4 h-4"></i>
+                    <span id="btn-theory" class="hidden sm:inline">Teoria Ruchu</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Navigation / Filter Bar -->
+    <nav class="bg-slate-800/50 backdrop-blur-sm border-b border-slate-700 sticky top-[73px] z-40">
+        <div class="container mx-auto px-2 py-3 overflow-x-auto">
+            <div class="flex justify-start md:justify-center space-x-2 min-w-max">
+                <button onclick="setFilter('all')" id="btn-all" class="filter-btn active px-5 py-2 rounded-lg text-sm font-medium transition-colors bg-slate-700 text-white border border-slate-600">
+                    Wszystkie 8 Wysiłków
+                </button>
+                <div class="w-px h-8 bg-slate-700 mx-2"></div>
+                <button onclick="setFilter('weight')" id="btn-weight" class="filter-btn px-5 py-2 rounded-lg text-sm font-medium transition-colors hover:bg-slate-800 text-slate-300 border border-transparent">
+                    Analiza: Ciężar
+                </button>
+                <button onclick="setFilter('time')" id="btn-time" class="filter-btn px-5 py-2 rounded-lg text-sm font-medium transition-colors hover:bg-slate-800 text-slate-300 border border-transparent">
+                    Analiza: Czas
+                </button>
+                <button onclick="setFilter('space')" id="btn-space" class="filter-btn px-5 py-2 rounded-lg text-sm font-medium transition-colors hover:bg-slate-800 text-slate-300 border border-transparent">
+                    Analiza: Przestrzeń
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="flex-grow container mx-auto px-4 py-8">
+        
+        <!-- Intro Text -->
+        <div id="intro-text" class="mb-8 text-center max-w-3xl mx-auto text-slate-400 fade-in">
+            <!-- Injected via JS -->
+        </div>
+
+        <!-- Grid Container -->
+        <div id="content-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            <!-- Content will be injected here via JS -->
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-slate-900 border-t border-slate-800 py-8 mt-auto">
+        <div class="container mx-auto px-4 text-center text-slate-500 text-sm">
+            <p class="serif text-lg text-slate-400 mb-2">"Motion is the visible aspect of the inner drive."</p>
+            <p>&copy; 2025 Academy of Dramatic Arts.</p>
+        </div>
+    </footer>
+
+    <!-- Modal for Theory -->
+    <div id="theory-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-[100] hidden flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-4xl w-full max-h-[90vh] flex flex-col relative shadow-2xl transform transition-all scale-100">
+            
+            <!-- Modal Header -->
+            <div class="p-6 border-b border-slate-800 flex justify-between items-center bg-slate-800/50 rounded-t-2xl">
+                <div class="flex items-center gap-3">
+                    <div class="p-2 bg-indigo-900/50 rounded-lg text-indigo-400">
+                        <i data-lucide="graduation-cap" class="w-6 h-6"></i>
+                    </div>
+                    <h3 id="modal-title" class="text-2xl font-bold text-white serif">Teoria Ruchu Labana</h3>
+                </div>
+                <button onclick="closeModal()" class="text-slate-400 hover:text-white transition">
+                    <i data-lucide="x" class="w-8 h-8"></i>
+                </button>
+            </div>
+
+            <!-- Modal Content (Scrollable) -->
+            <div id="modal-content" class="p-6 overflow-y-auto modal-scroll text-slate-300 leading-relaxed space-y-8">
+                <!-- Injected via JS -->
+            </div>
+
+            <!-- Modal Footer -->
+            <div class="p-4 border-t border-slate-800 bg-slate-800/30 rounded-b-2xl text-center">
+                <button onclick="closeModal()" class="text-sm text-slate-500 hover:text-white transition uppercase tracking-widest font-bold">
+                    Close / Zamknij
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- TRANSLATIONS ---
+        const uiText = {
+            pl: {
+                subtitle: 'Teoria i Praktyka',
+                btn_theory: 'Teoria Ruchu',
+                btn_all: 'Wszystkie 8 Wysiłków',
+                btn_weight: 'Analiza: Ciężar',
+                btn_time: 'Analiza: Czas',
+                btn_space: 'Analiza: Przestrzeń',
+                intro_all: 'Przegląd 8 Wysiłków (Basic Actions). Każdy z nich to kombinacja Ciężaru, Czasu i Przestrzeni.',
+                intro_weight: 'Analiza <strong>Ciężaru (Weight)</strong>: Intencja i Wola. <br><span class="text-red-400">Silny (Strong)</span> vs <span class="text-sky-400">Lekki (Light)</span>.',
+                intro_time: 'Analiza <strong>Czasu (Time)</strong>: Decyzyjność. <br><span class="text-yellow-400">Nagły (Sudden)</span> vs <span class="text-green-400">Przedłużony (Sustained)</span>.',
+                intro_space: 'Analiza <strong>Przestrzeni (Space)</strong>: Uwaga i Fokus. <br><span class="text-purple-400">Bezpośredni (Direct)</span> vs <span class="text-orange-400">Pośredni (Indirect)</span>.',
+                titles_weight: ['CIĘŻKIE (Strong)', 'LEKKIE (Light)'],
+                titles_time: ['NAGŁE (Sudden)', 'PRZEDŁUŻONE (Sustained)'],
+                titles_space: ['BEZPOŚREDNIE (Direct)', 'POŚREDNIE (Indirect)'],
+                label_psycho: 'Psychologia:',
+                label_role: 'Archetyp:',
+                label_exercise: 'Wizualizacja:',
+                modal_title: 'Filozofia Ruchu Labana'
+            },
+            en: {
+                subtitle: 'Theory & Practice',
+                btn_theory: 'Movement Theory',
+                btn_all: 'All 8 Efforts',
+                btn_weight: 'Analysis: Weight',
+                btn_time: 'Analysis: Time',
+                btn_space: 'Analysis: Space',
+                intro_all: 'Overview of the 8 Basic Action Drives. Each is a unique combo of Weight, Time, and Space.',
+                intro_weight: 'Analysis of <strong>Weight</strong>: Intention & Will. <br><span class="text-red-400">Strong</span> vs <span class="text-sky-400">Light</span>.',
+                intro_time: 'Analysis of <strong>Time</strong>: Decision Making. <br><span class="text-yellow-400">Sudden</span> vs <span class="text-green-400">Sustained</span>.',
+                intro_space: 'Analysis of <strong>Space</strong>: Focus & Attention. <br><span class="text-purple-400">Direct</span> vs <span class="text-orange-400">Indirect</span>.',
+                titles_weight: ['STRONG Weight', 'LIGHT Weight'],
+                titles_time: ['SUDDEN Time', 'SUSTAINED Time'],
+                titles_space: ['DIRECT Space', 'INDIRECT Space'],
+                label_psycho: 'Psychology:',
+                label_role: 'Archetype:',
+                label_exercise: 'Visualization:',
+                modal_title: 'Laban Movement Philosophy'
+            }
+        };
+
+        const theoryContent = {
+            pl: `
+                <div class="grid md:grid-cols-2 gap-8">
+                    <div>
+                        <h4 class="text-xl text-amber-500 font-bold mb-4 serif">Czym jest wysiłek (Effort)?</h4>
+                        <p class="mb-4">Rudolf Laban odkrył, że każdy ludzki ruch wynika z wewnętrznej intencji. Nie poruszamy się mechanicznie. Zanim podniesiesz rękę, w Twoim mózgu pojawia się impuls. Ten impuls Laban nazwał <strong>Wysiłkiem (Effort)</strong>.</p>
+                        <p class="mb-4">Effort to "kolor" ruchu. To odpowiedź na pytanie <em>JAK</em> się poruszamy, a nie <em>CO</em> robimy.</p>
+                        
+                        <div class="bg-slate-800 p-4 rounded-lg border-l-4 border-indigo-500 my-6">
+                            <p class="italic text-indigo-200">"Ruch jest widocznym przejawem wewnętrznego życia."</p>
+                        </div>
+                    </div>
+                    <div>
+                        <h4 class="text-xl text-amber-500 font-bold mb-4 serif">4 Czynniki Ruchu (Motion Factors)</h4>
+                        <p class="mb-4">Każdy ruch składa się z 4 składników. Zmieniając ich natężenie, zmieniamy emocję postaci:</p>
+                        <ul class="space-y-4">
+                            <li class="flex gap-3">
+                                <div class="mt-1 min-w-[24px] text-red-400"><i data-lucide="dumbbell"></i></div>
+                                <div>
+                                    <strong class="text-white">CIĘŻAR (Weight)</strong> - Mówi o sile woli i intencji. <br>
+                                    <span class="text-sm text-slate-400">Czy używam siły (Strong), czy jestem delikatny (Light)?</span>
+                                </div>
+                            </li>
+                            <li class="flex gap-3">
+                                <div class="mt-1 min-w-[24px] text-yellow-400"><i data-lucide="clock"></i></div>
+                                <div>
+                                    <strong class="text-white">CZAS (Time)</strong> - Mówi o decyzyjności i pilności. <br>
+                                    <span class="text-sm text-slate-400">Czy działam nagle (Sudden), czy mam czas (Sustained)?</span>
+                                </div>
+                            </li>
+                            <li class="flex gap-3">
+                                <div class="mt-1 min-w-[24px] text-purple-400"><i data-lucide="focus"></i></div>
+                                <div>
+                                    <strong class="text-white">PRZESTRZEŃ (Space)</strong> - Mówi o uwadze i skupieniu. <br>
+                                    <span class="text-sm text-slate-400">Czy widzę jeden cel (Direct), czy całość (Indirect)?</span>
+                                </div>
+                            </li>
+                            <li class="flex gap-3 opacity-75">
+                                <div class="mt-1 min-w-[24px] text-slate-400"><i data-lucide="waves"></i></div>
+                                <div>
+                                    <strong class="text-slate-300">PRZEPŁYW (Flow)</strong> - Mówi o kontroli emocji. <br>
+                                    <span class="text-sm text-slate-500">Swobodny (Free) vs Związany (Bound). <br>*Jest tłem dla 8 wysiłków podstawowych.</span>
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <hr class="border-slate-700 my-6">
+
+                <div>
+                    <h4 class="text-xl text-amber-500 font-bold mb-4 serif">Jak budować rolę?</h4>
+                    <p>Aktor nie powinien "grać" wysiłku. Aktor powinien użyć wyobraźni, aby ciało samo weszło w dany stan. Jeśli chcesz uzyskać jakość <strong>PUNCH (Boksowanie)</strong>, nie napinaj mięśni sztucznie. Pomyśl o intencji: <em>"Chcę go uderzyć słowem prosto w serce"</em>.</p>
+                </div>
+            `,
+            en: `
+                <div class="grid md:grid-cols-2 gap-8">
+                    <div>
+                        <h4 class="text-xl text-amber-500 font-bold mb-4 serif">What is Effort?</h4>
+                        <p class="mb-4">Rudolf Laban discovered that every human movement stems from an inner intention. We do not move mechanically. Before you raise your hand, an impulse occurs in your brain. Laban called this impulse <strong>Effort</strong>.</p>
+                        <p class="mb-4">Effort is the "texture" or "color" of movement. It answers <em>HOW</em> we move, rather than <em>WHAT</em> we do.</p>
+                        
+                        <div class="bg-slate-800 p-4 rounded-lg border-l-4 border-indigo-500 my-6">
+                            <p class="italic text-indigo-200">"Motion is the visible aspect of the inner drive."</p>
+                        </div>
+                    </div>
+                    <div>
+                        <h4 class="text-xl text-amber-500 font-bold mb-4 serif">The 4 Motion Factors</h4>
+                        <p class="mb-4">Every movement consists of 4 ingredients. By changing them, we change the character's emotion:</p>
+                        <ul class="space-y-4">
+                            <li class="flex gap-3">
+                                <div class="mt-1 min-w-[24px] text-red-400"><i data-lucide="dumbbell"></i></div>
+                                <div>
+                                    <strong class="text-white">WEIGHT</strong> - Intention and Willpower. <br>
+                                    <span class="text-sm text-slate-400">Do I use impact (Strong) or delicacy (Light)?</span>
+                                </div>
+                            </li>
+                            <li class="flex gap-3">
+                                <div class="mt-1 min-w-[24px] text-yellow-400"><i data-lucide="clock"></i></div>
+                                <div>
+                                    <strong class="text-white">TIME</strong> - Decision making and Urgency. <br>
+                                    <span class="text-sm text-slate-400">Is it urgent (Sudden) or leisurely (Sustained)?</span>
+                                </div>
+                            </li>
+                            <li class="flex gap-3">
+                                <div class="mt-1 min-w-[24px] text-purple-400"><i data-lucide="focus"></i></div>
+                                <div>
+                                    <strong class="text-white">SPACE</strong> - Attention and Focus. <br>
+                                    <span class="text-sm text-slate-400">Do I see one target (Direct) or everything (Indirect)?</span>
+                                </div>
+                            </li>
+                            <li class="flex gap-3 opacity-75">
+                                <div class="mt-1 min-w-[24px] text-slate-400"><i data-lucide="waves"></i></div>
+                                <div>
+                                    <strong class="text-slate-300">FLOW</strong> - Emotional Control. <br>
+                                    <span class="text-sm text-slate-500">Free vs Bound. <br>*Acts as the baseline for the 8 Action Drives.</span>
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <hr class="border-slate-700 my-6">
+
+                <div>
+                    <h4 class="text-xl text-amber-500 font-bold mb-4 serif">Building a Role</h4>
+                    <p>An actor shouldn't "fake" the effort. You must use imagination so the body reacts naturally. If you want to achieve a <strong>PUNCH</strong> quality, don't just tense your muscles. Think of the intention: <em>"I want to hit him with my words right in the heart."</em></p>
+                </div>
+            `
+        };
+
+        // --- DATA ---
+        const efforts = [
+            {
+                id: 'press',
+                name: { pl: 'Naciskanie', en: 'Press' },
+                weight: 'strong', time: 'sustained', space: 'direct',
+                icon: 'arrow-down-to-line', color: 'border-red-500', bg: 'from-red-900/20 to-slate-800',
+                desc: { pl: 'Stała, nieustępliwa siła napierająca na opór.', en: 'Steady, unyielding force pushing against resistance.' },
+                psycho: { pl: 'Dominacja, autorytet, kontrola.', en: 'Domination, authority, control.' },
+                example: { pl: 'Przesłuchanie, Król.', en: 'Interrogation, The King.' },
+                exercise: { pl: 'Wyobraź sobie, że przesuwasz ciężką ścianę, która ani drgnie.', en: 'Imagine pushing a heavy stone wall that barely moves.' }
+            },
+            {
+                id: 'flick',
+                name: { pl: 'Trzepnięcie', en: 'Flick' },
+                weight: 'light', time: 'sudden', space: 'indirect',
+                icon: 'sparkles', color: 'border-yellow-400', bg: 'from-yellow-900/20 to-slate-800',
+                desc: { pl: 'Lekki, rozproszony ruch, strzepywanie.', en: 'Light, scattered movement, brushing off.' },
+                psycho: { pl: 'Lekceważenie, frywolność, plotka.', en: 'Dismissiveness, frivolity, gossip.' },
+                example: { pl: 'Plotkara, arystokrata.', en: 'The Gossip, Aristocrat.' },
+                exercise: { pl: 'Poczuj, że na Twoim ramieniu usiadł pająk. Strzepnij go.', en: 'Feel a spider land on your shoulder. Brush it off.' }
+            },
+            {
+                id: 'punch',
+                name: { pl: 'Pchnięcie / Boks', en: 'Punch' },
+                weight: 'strong', time: 'sudden', space: 'direct',
+                icon: 'gavel', color: 'border-orange-600', bg: 'from-orange-900/20 to-slate-800',
+                desc: { pl: 'Skoncentrowana eksplozja siły. Cios.', en: 'Condensed explosion of power. A strike.' },
+                psycho: { pl: 'Agresja, decyzja, gniew.', en: 'Aggression, decision, anger.' },
+                example: { pl: 'Żołnierz, krzyk "Dość!".', en: 'Soldier, yelling "Stop!".' },
+                exercise: { pl: 'Jednym słowem przebij deskę znajdującą się 2 metry dalej.', en: 'Break a board 2 meters away with just one word.' }
+            },
+            {
+                id: 'float',
+                name: { pl: 'Unoszenie', en: 'Float' },
+                weight: 'light', time: 'sustained', space: 'indirect',
+                icon: 'feather', color: 'border-sky-400', bg: 'from-sky-900/20 to-slate-800',
+                desc: { pl: 'Piórko na wietrze. Bycie niesionym.', en: 'Feather in the wind. Being carried.' },
+                psycho: { pl: 'Marzycielstwo, duchowość, zachwyt.', en: 'Dreaming, spirituality, awe.' },
+                example: { pl: 'Ofelia, duch, zakochanie.', en: 'Ophelia, Ghost, Being in love.' },
+                exercise: { pl: 'Jesteś balonem z helem unoszącym się do sufitu.', en: 'You are a helium balloon slowly rising towards the ceiling.' }
+            },
+            {
+                id: 'wring',
+                name: { pl: 'Wyżymanie', en: 'Wring' },
+                weight: 'strong', time: 'sustained', space: 'indirect',
+                icon: 'tornado', color: 'border-purple-600', bg: 'from-purple-900/20 to-slate-800',
+                desc: { pl: 'Wykręcanie mokrego ręcznika. Opór.', en: 'Twisting a wet towel. Resistance.' },
+                psycho: { pl: 'Cierpienie, udręka, manipulacja.', en: 'Suffering, anguish, manipulation.' },
+                example: { pl: 'Lady Makbet, ból wewnętrzny.', en: 'Lady Macbeth, internal pain.' },
+                exercise: { pl: 'Wyciśnij wodę z mokrego ręcznika używając całego ciała.', en: 'Wring water out of a towel using your whole body.' }
+            },
+            {
+                id: 'dab',
+                name: { pl: 'Punktowanie', en: 'Dab' },
+                weight: 'light', time: 'sudden', space: 'direct',
+                icon: 'mouse-pointer-2', color: 'border-cyan-400', bg: 'from-cyan-900/20 to-slate-800',
+                desc: { pl: 'Precyzyjny dotyk. Malowanie kropki.', en: 'Precise touch. Painting a dot.' },
+                psycho: { pl: 'Precyzja, intelekt, detal.', en: 'Precision, intellect, detail.' },
+                example: { pl: 'Naukowiec, złośliwa uwaga.', en: 'Scientist, Snarky remark.' },
+                exercise: { pl: 'Piszesz na gorącej klawiaturze. Szybko i lekko.', en: 'Typing on a hot keyboard. Fast and light.' }
+            },
+            {
+                id: 'slash',
+                name: { pl: 'Cięcie', en: 'Slash' },
+                weight: 'strong', time: 'sudden', space: 'indirect',
+                icon: 'sword', color: 'border-rose-600', bg: 'from-rose-900/20 to-slate-800',
+                desc: { pl: 'Walka mieczem, torowanie drogi.', en: 'Sword fighting, clearing a path.' },
+                psycho: { pl: 'Histeria, walka o życie, furia.', en: 'Hysteria, fight for life, fury.' },
+                example: { pl: 'Ucieczka, kłótnia w afekcie.', en: 'Escape, Heated argument.' },
+                exercise: { pl: 'Przedzierasz się przez dżunglę maczetą. Tnij na oślep.', en: 'Hacking through a jungle with a machete. Slash blindly.' }
+            },
+            {
+                id: 'glide',
+                name: { pl: 'Ślizganie', en: 'Glide' },
+                weight: 'light', time: 'sustained', space: 'direct',
+                icon: 'wind', color: 'border-indigo-400', bg: 'from-indigo-900/20 to-slate-800',
+                desc: { pl: 'Jazda na łyżwach. Płynność.', en: 'Ice skating. Smoothness.' },
+                psycho: { pl: 'Spokój, elegancja, chłód.', en: 'Calm, elegance, coldness.' },
+                example: { pl: 'Dyplomata, "zimny drań".', en: 'Diplomat, "Cold villain".' },
+                exercise: { pl: 'Twoje stopy to łyżwy na gładkim lodzie.', en: 'Your feet are skates on smooth ice.' }
+            }
+        ];
+      // --- STATE ---
+        let currentFilter = 'all';
+        let currentLang = 'pl'; // 'pl' or 'en'
+
+        // --- INITIALIZATION ---
+        document.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+            updateUI();
+            renderContent();
+        });
+
+        // --- LOGIC ---
+        function toggleLang() {
+            currentLang = currentLang === 'pl' ? 'en' : 'pl';
+            document.getElementById('lang-indicator').innerText = currentLang === 'pl' ? 'EN' : 'PL'; 
+            updateUI();
+            renderContent();
+        }
+
+        function updateUI() {
+            const t = uiText[currentLang];
+            document.getElementById('subtitle').innerText = t.subtitle;
+            document.getElementById('btn-theory').innerText = t.btn_theory;
+            document.getElementById('btn-all').innerText = t.btn_all;
+            document.getElementById('btn-weight').innerText = t.btn_weight;
+            document.getElementById('btn-time').innerText = t.btn_time;
+            document.getElementById('btn-space').innerText = t.btn_space;
+            document.getElementById('modal-title').innerText = t.modal_title;
+        }
+
+        function setFilter(filter) {
+            currentFilter = filter;
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                if(btn.id === `btn-${filter}`) {
+                    btn.classList.add('bg-slate-700', 'text-white', 'border-slate-600');
+                    btn.classList.remove('hover:bg-slate-800', 'text-slate-300', 'border-transparent');
+                } else {
+                    btn.classList.remove('bg-slate-700', 'text-white', 'border-slate-600');
+                    btn.classList.add('hover:bg-slate-800', 'text-slate-300', 'border-transparent');
+                }
+            });
+            renderContent();
+        }
+
+        function renderContent() {
+            const t = uiText[currentLang];
+            const intro = document.getElementById('intro-text');
+            
+            if (currentFilter === 'all') intro.innerHTML = t.intro_all;
+            if (currentFilter === 'weight') intro.innerHTML = t.intro_weight;
+            if (currentFilter === 'time') intro.innerHTML = t.intro_time;
+            if (currentFilter === 'space') intro.innerHTML = t.intro_space;
+
+            const grid = document.getElementById('content-grid');
+            grid.innerHTML = '';
+
+            if (currentFilter === 'all') {
+                grid.className = "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6";
+                efforts.forEach(effort => grid.appendChild(createCard(effort)));
+            } else {
+                grid.className = "flex flex-col gap-8 w-full"; 
+                renderSplitView(grid);
+            }
+            lucide.createIcons();
+        }
+
+        function renderSplitView(container) {
+            const t = uiText[currentLang];
+            let groupA, groupB, titleA, titleB, colorA, colorB;
+
+            if (currentFilter === 'weight') {
+                groupA = efforts.filter(e => e.weight === 'strong');
+                groupB = efforts.filter(e => e.weight === 'light');
+                titleA = t.titles_weight[0]; titleB = t.titles_weight[1];
+                colorA = "text-red-500 border-red-500/30"; colorB = "text-sky-400 border-sky-400/30";
+            } else if (currentFilter === 'time') {
+                groupA = efforts.filter(e => e.time === 'sudden');
+                groupB = efforts.filter(e => e.time === 'sustained');
+                titleA = t.titles_time[0]; titleB = t.titles_time[1];
+                colorA = "text-yellow-500 border-yellow-500/30"; colorB = "text-green-400 border-green-400/30";
+            } else if (currentFilter === 'space') {
+                groupA = efforts.filter(e => e.space === 'direct');
+                groupB = efforts.filter(e => e.space === 'indirect');
+                titleA = t.titles_space[0]; titleB = t.titles_space[1];
+                colorA = "text-purple-400 border-purple-400/30"; colorB = "text-orange-400 border-orange-400/30";
+            }
+
+            container.innerHTML = `
+                <div class="space-y-4 fade-in">
+                    <h2 class="text-2xl font-bold serif border-b pb-2 ${colorA}">${titleA}</h2>
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                        ${groupA.map(e => createCardHTML(e)).join('')}
+                    </div>
+                </div>
+                <div class="space-y-4 mt-8 fade-in" style="animation-delay: 0.1s">
+                    <h2 class="text-2xl font-bold serif border-b pb-2 ${colorB}">${titleB}</h2>
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                        ${groupB.map(e => createCardHTML(e)).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        function createCardHTML(effort) {
+            const t = uiText[currentLang];
+            // Dynamic Styling
+            const weightStyle = currentFilter === 'weight' ? (effort.weight === 'strong' ? 'text-red-400 font-bold' : 'text-sky-400 font-bold') : 'text-slate-500';
+            const timeStyle = currentFilter === 'time' ? (effort.time === 'sudden' ? 'text-yellow-400 font-bold' : 'text-green-400 font-bold') : 'text-slate-500';
+            const spaceStyle = currentFilter === 'space' ? (effort.space === 'direct' ? 'text-purple-400 font-bold' : 'text-orange-400 font-bold') : 'text-slate-500';
+
+            return `
+                <div class="card-hover bg-gradient-to-br ${effort.bg} border ${effort.color} rounded-xl p-5 flex flex-col h-full relative overflow-hidden group">
+                    
+                    <div class="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition duration-500">
+                        <i data-lucide="${effort.icon}" class="w-24 h-24"></i>
+                    </div>
+
+                    <div class="flex items-center justify-between mb-3 z-10">
+                        <h3 class="text-xl font-bold text-white serif tracking-wide">${effort.name[currentLang]}</h3>
+                        <i data-lucide="${effort.icon}" class="w-6 h-6 text-slate-300"></i>
+                    </div>
+                    
+                    <div class="text-[10px] uppercase tracking-widest flex flex-wrap gap-2 mb-4 z-10 font-semibold">
+                        <span class="${weightStyle}">${effort.weight}</span> • 
+                        <span class="${timeStyle}">${effort.time}</span> • 
+                        <span class="${spaceStyle}">${effort.space}</span>
+                    </div>
+
+                    <div class="mb-4 z-10 flex-grow space-y-3">
+                        <p class="text-slate-300 text-sm italic">"${effort.desc[currentLang]}"</p>
+                        <p class="text-slate-400 text-xs"><strong class="text-slate-200">${t.label_psycho}</strong> ${effort.psycho[currentLang]}</p>
+                    </div>
+
+                    <div class="bg-slate-900/50 rounded-lg p-3 mb-3 border border-dashed border-slate-600 z-10">
+                         <p class="text-xs text-amber-500 font-bold mb-1 flex items-center gap-1">
+                            <i data-lucide="brain-circuit" class="w-3 h-3"></i> ${t.label_exercise}
+                        </p>
+                        <p class="text-xs text-slate-300 leading-relaxed">${effort.exercise[currentLang]}</p>
+                    </div>
+
+                    <div class="mt-auto pt-3 border-t border-slate-700/50 z-10">
+                         <p class="text-xs text-slate-500 font-medium flex items-center gap-1">
+                            <i data-lucide="user" class="w-3 h-3"></i> ${t.label_role} <span class="text-slate-400">${effort.example[currentLang]}</span>
+                        </p>
+                    </div>
+                </div>
+            `;
+        }
+
+        function createCard(effort) {
+            const div = document.createElement('div');
+            div.innerHTML = createCardHTML(effort);
+            return div.firstElementChild;
+        }
+
+        // --- THEORY MODAL ---
+        function openTheory() {
+            document.getElementById('modal-content').innerHTML = theoryContent[currentLang];
+            document.getElementById('theory-modal').classList.remove('hidden');
+            document.getElementById('theory-modal').classList.add('flex');
+            lucide.createIcons(); // Refresh icons inside modal
+        }
+
+        function closeModal() {
+            document.getElementById('theory-modal').classList.add('hidden');
+            document.getElementById('theory-modal').classList.remove('flex');
+        }
+
+        document.getElementById('theory-modal').addEventListener('click', (e) => {
+            if (e.target === document.getElementById('theory-modal')) closeModal();
+        });
+
+    </script>
+</body>
+</html>
